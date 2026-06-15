@@ -5,6 +5,7 @@ import plotly.graph_objects as go
 import numpy as np
 from sklearn.linear_model import LinearRegression
 from sqlalchemy import create_engine
+from sqlalchemy.engine import URL
 
 # ── Configuração da página ────────────────────────────────────────────────────
 st.set_page_config(
@@ -13,12 +14,21 @@ st.set_page_config(
     layout="wide",
 )
 
-DB_URL = st.secrets["database"]["url"]
-
 # ── Carregamento de dados ─────────────────────────────────────────────────────
 @st.cache_data
 def load_data():
-    engine = create_engine(DB_URL, connect_args={"sslmode": "require"})
+    db = st.secrets["database"]
+    engine = create_engine(
+        URL.create(
+            drivername="postgresql+psycopg2",
+            username=db["user"],
+            password=db["password"],
+            host=db["host"],
+            port=int(db["port"]),
+            database=db["dbname"],
+        ),
+        connect_args={"sslmode": "require"},
+    )
     return pd.read_sql("""
         SELECT
             n.id, n.ano, n.quantidade,
