@@ -18,7 +18,7 @@ DB_URL = st.secrets["database"]["url"]
 # ── Carregamento de dados ─────────────────────────────────────────────────────
 @st.cache_data
 def load_data():
-    engine = create_engine(DB_URL)
+    engine = create_engine(DB_URL, connect_args={"sslmode": "require"})
     return pd.read_sql("""
         SELECT
             n.id, n.ano, n.quantidade,
